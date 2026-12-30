@@ -1,3 +1,5 @@
+import { isLoggedIn } from "@/lib/builder-auth";
+import { Login } from "@/components/builder/Login";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Builder } from "@/components/builder/Builder";
@@ -14,5 +16,6 @@ export default function BuilderPage() {
 
 async function Editor() {
   await connection();
+  if (!(await isLoggedIn())) return <Login />;
   return <Builder initial={readSite()} fonts={fonts} />;
 }

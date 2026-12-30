@@ -1,5 +1,6 @@
+import { typeCSS } from "@/lib/typography";
 import { V2Chrome } from "@/components/v2/V2Chrome";
-import { fontFamily } from "@/lib/fonts";
+import { fontFamily, fonts } from "@/lib/fonts";
 import type { Language } from "@/lib/languages";
 import { languagesOf, rootOf } from "@/lib/site";
 import { contentOf, readSite } from "@/lib/site-store";
@@ -31,6 +32,7 @@ export function V2Shell({ language, children }: { language: Language; children: 
       links={content.contact.links}
       font={fontFamily(site.font)}
     >
+      <style id="site-typography">{typeCSS(site.typography, fonts)}</style>
       {children}
     </V2Chrome>
   );

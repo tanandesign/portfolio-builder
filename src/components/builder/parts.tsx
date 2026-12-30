@@ -120,6 +120,7 @@ export function ImageDrop({ label, multiple, onUpload, children }: DropProps) {
         {pending ? `Đang tải ${pending} ảnh…` : label}
         <input
           type="file"
+          aria-label={label}
           accept="image/*"
           multiple={multiple}
           disabled={pending > 0}
@@ -138,7 +139,29 @@ export function ImageDrop({ label, multiple, onUpload, children }: DropProps) {
   );
 }
 
-export function ImageField({
+export function ImageField({ label, value, mobile, onChange, onMobile, hint }: {
+  label: string;
+  value: string;
+  mobile?: string;
+  onChange: (src: string) => void;
+  onMobile: (src: string) => void;
+  hint?: string;
+}) {
+  return (
+    <section className="bd-pair" aria-label={label}>
+      <strong>{label}</strong>
+      {hint && <small>{hint}</small>}
+      <div className="bd-variants">
+        <ImageSlot label="Desktop" value={value} onChange={onChange}
+          hint={mobile ? "Đang dùng ảnh Mobile." : "Chọn ảnh cho màn hình lớn."} />
+        <ImageSlot label="Mobile" value={mobile ?? ""} onChange={onMobile}
+          hint={value ? "Đang dùng ảnh Desktop." : "Chọn ảnh cho điện thoại."} />
+      </div>
+    </section>
+  );
+}
+
+function ImageSlot({
   label,
   value,
   onChange,
@@ -152,7 +175,7 @@ export function ImageField({
   return (
     <div className="bd-field">
       <span>{label}</span>
-      <ImageDrop label={value ? "Đổi ảnh" : "Tải ảnh lên"} onUpload={onChange}>
+      <ImageDrop label={value ? `Đổi ảnh ${label}` : `Tải ảnh ${label}`} onUpload={onChange}>
         {value ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}

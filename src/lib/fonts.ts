@@ -42,6 +42,7 @@ export type FontChoice = { id: string; label: string; family: string };
 
 export const fonts: FontChoice[] = [
   { id: "inter", label: "Inter", family: inter.style.fontFamily },
+  { id: "naserra", label: "1FTV Naserra", family: "Naserra, sans-serif" },
   { id: "be-vietnam-pro", label: "Be Vietnam Pro", family: beVietnam.style.fontFamily },
   { id: "montserrat", label: "Montserrat", family: montserrat.style.fontFamily },
   { id: "plus-jakarta-sans", label: "Plus Jakarta Sans", family: jakarta.style.fontFamily },

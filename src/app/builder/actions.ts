@@ -1,5 +1,8 @@
 "use server";
 
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { isLoggedIn, logIn } from "@/lib/builder-auth";
 import { revalidatePath } from "next/cache";
 import { LANGUAGES } from "@/lib/languages";
 import { languagesOf, type Site } from "@/lib/site";
@@ -9,6 +12,7 @@ import { cleanSite, readSite, writeSite } from "@/lib/site-store";
 export type SaveResult = { site: Site; error?: undefined } | { site?: undefined; error: string };
 
 export async function saveSite(input: Site): Promise<SaveResult> {
+  if (!(await isLoggedIn())) return { error: "Phiên đã hết. Đăng nhập lại ở tab khác rồi lưu tiếp." };
   const site = cleanSite(input);
   if (!site.languages[site.defaultLanguage]) {
     return { error: "Builder vừa được cập nhật. Tải lại trang rồi sửa tiếp." };
@@ -36,4 +40,14 @@ export async function saveSite(input: Site): Promise<SaveResult> {
     return { error: "Không lưu được nội dung trên máy chủ." };
   }
   return { site };
+}
+
+export async function logInAction(_previous: string, form: FormData) {
+  if (!(await logIn(String(form.get("password") ?? "")))) return "Mật khẩu chưa đúng.";
+  redirect("/builder");
+}
+
+export async function logout() {
+  (await cookies()).delete("builder");
+  redirect("/builder");
 }

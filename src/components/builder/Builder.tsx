@@ -1,8 +1,10 @@
 "use client";
 
+import { TypePanel } from "./TypePanel";
+import { typeCSS, type Device, type Group } from "@/lib/typography";
 import dynamic from "next/dynamic";
 import { type CSSProperties, type ReactNode, useEffect, useEffectEvent, useState } from "react";
-import { type SaveResult, saveSite } from "@/app/builder/actions";
+import { type SaveResult, saveSite, logout } from "@/app/builder/actions";
 import {
   Field,
   ImageDrop,
@@ -80,6 +82,8 @@ export function Builder({
   const [picked, setPicked] = useState(initial.defaultLanguage);
   // Raised when a section is replaced, so editors that own their text reload it.
   const [copied, setCopied] = useState(0);
+  const [typeGroup, setTypeGroup] = useState<Group>("hero");
+  const [device, setDevice] = useState<Device>("desktop");
   const [tab, setTab] = useState<TabId>("general");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -258,6 +262,9 @@ export function Builder({
             </label>
           ))}
         </fieldset>
+        <TypePanel content={site} language={language} group={typeGroup} setGroup={setTypeGroup}
+          value={all.typography} onChange={(typography) => editAll({ typography })}
+          device={device} onDevice={setDevice} fonts={fonts} defaultFont={all.font} />
         <fieldset className="bd-fonts">
           <legend>Font chữ cho cả website</legend>
           {fonts.map((font) => (
@@ -303,10 +310,12 @@ export function Builder({
         <ImageField
           label="Banner nền"
           value={hero.image}
+          mobile={hero.mobileImage}
+          onMobile={(mobileImage) => setHero({ mobileImage })}
           onChange={(image) => setHero({ image })}
-          hint="GIF động tối đa 100 MB, ảnh khác tối đa 50 MB. Ảnh ngang từ 1920px là đẹp nhất. Bỏ trống thì dùng nền đỏ mặc định."
+          hint="GIF động tối đa 100 MB, ảnh khác tối đa 50 MB. Chỉ tải một ảnh để dùng chung cho cả hai màn hình."
         />
-        {hero.image ? (
+        {hero.image || hero.mobileImage ? (
           <label className="bd-field">
             <span>
               Độ phủ {all.theme === "dark" ? "tối" : "sáng"} lên banner: {hero.dim}%
@@ -353,6 +362,8 @@ export function Builder({
         <ImageField
           label="Ảnh lớn bên dưới"
           value={about.image}
+          mobile={about.mobileImage}
+          onMobile={(mobileImage) => setAbout({ mobileImage })}
           onChange={(image) => setAbout({ image })}
         />
         <Field
@@ -397,9 +408,9 @@ export function Builder({
           addLabel="Thêm dự án"
           title={(project, index) => (
             <>
-              {project.cover ? (
+              {project.cover || project.mobileImage ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={project.cover} alt="" />
+                <img src={project.cover || project.mobileImage} alt="" />
               ) : null}
               <span>
                 {String(index + 1).padStart(2, "0")}. {project.title || "Dự án mới"}
@@ -430,6 +441,8 @@ export function Builder({
               <ImageField
                 label="Ảnh bìa"
                 value={project.cover}
+                mobile={project.mobileImage}
+                onMobile={(mobileImage) => patch({ mobileImage })}
                 onChange={(cover) => patch({ cover })}
               />
               <h4>Bên trong trang dự án</h4>
@@ -467,6 +480,8 @@ export function Builder({
                     <ImageField
                       label="Ảnh"
                       value={shot.src}
+                      mobile={shot.mobileImage}
+                      onMobile={(mobileImage) => patchShot({ mobileImage })}
                       onChange={(src) => patchShot({ src })}
                     />
                     <Field
@@ -478,15 +493,26 @@ export function Builder({
                   </>
                 )}
               </List>
-              <ImageDrop
-                label="+ Thêm ảnh (chọn được nhiều)"
-                multiple
-                onUpload={(src) =>
-                  patch((latest) => ({
-                    gallery: [...latest.gallery, { id: newId(), src, text: "" }],
-                  }))
-                }
-              />
+              <small>Ảnh tải hàng loạt được ghép vào các ô còn trống theo thứ tự từ trên xuống.</small>
+              <div className="bd-variants">
+                {(["src", "mobileImage"] as const).map((field) => (
+                  <ImageDrop
+                    key={field}
+                    label={field === "src" ? "+ Thêm ảnh Desktop" : "+ Thêm ảnh Mobile"}
+                    multiple
+                    onUpload={(src) => {
+                      const id = newId();
+                      patch((latest) => {
+                        const gallery = [...latest.gallery];
+                        const index = gallery.findIndex((shot) => !shot[field]);
+                        if (index < 0) gallery.push({ id, src: "", text: "", [field]: src });
+                        else gallery[index] = { ...gallery[index], [field]: src };
+                        return { gallery };
+                      });
+                    }}
+                  />
+                ))}
+              </div>
               <Field
                 label="Đường dẫn"
                 value={project.slug}
@@ -705,6 +731,7 @@ export function Builder({
     <div className="bd-app">
       <header className="bd-top">
         <strong>Builder</strong>
+        <button className="bd-link" type="button" onClick={() => void logout()}>Đăng xuất</button>
         <p className="bd-status" role="status" data-error={Boolean(error)}>
           {error ||
             (saving
@@ -787,6 +814,9 @@ export function Builder({
         {panels[tab]}
       </main>
       <Preview
+        device={device}
+        setDevice={setDevice}
+        css={typeCSS(all.typography, fonts)}
         version={saved.updatedAt}
         src={page.startsWith("#") ? `${previewRoot || "/"}${page}` : previewRoot + page}
       />

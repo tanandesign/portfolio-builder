@@ -1,3 +1,4 @@
+import { isLoggedIn } from "@/lib/builder-auth";
 import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -12,6 +13,7 @@ const MAX_PIXELS = 2_000_000_000;
 const fail = (error: string, status: number) => Response.json({ error }, { status });
 
 export async function POST(request: Request) {
+  if (!(await isLoggedIn())) return fail("Vui lòng đăng nhập lại.", 401);
 
   const file = (await request.formData()).get("file");
   if (!(file instanceof File)) return fail("Chưa chọn ảnh.", 400);

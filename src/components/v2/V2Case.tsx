@@ -45,11 +45,14 @@ export function V2Case({ language, slug }: { language: Language; slug: string })
             <V2Words text={project.title} />
           </h1>
           <p className="v2-case-cat">{project.category}</p>
-          {project.cover ? (
+          {project.cover || project.mobileImage ? (
             <div className="v2-case-hero">
               <div data-v2-drift="">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={project.cover} alt={project.title} />
+                <picture>
+                  {project.mobileImage && <source media="(max-width: 809px)" srcSet={project.mobileImage} />}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={project.cover || project.mobileImage} alt={project.title} />
+                </picture>
               </div>
             </div>
           ) : null}
@@ -66,9 +69,12 @@ export function V2Case({ language, slug }: { language: Language; slug: string })
         <div className="v2-case-gallery">
           {project.gallery.map((shot) => (
             <figure key={shot.id} data-v2-reveal="">
-              {shot.src ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={shot.src} alt="" />
+              {shot.src || shot.mobileImage ? (
+                <picture>
+                  {shot.mobileImage && <source media="(max-width: 809px)" srcSet={shot.mobileImage} />}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={shot.src || shot.mobileImage} alt="" />
+                </picture>
               ) : null}
               {shot.text ? <figcaption>{shot.text}</figcaption> : null}
             </figure>

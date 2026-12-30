@@ -5,11 +5,29 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 const WIDTHS = { desktop: 1280, mobile: 390 };
 
 /** The real site in a frame, drawn at full size and scaled down to fit. */
-export function Preview({ src, version }: { src: string; version: string }) {
+export function Preview({ src, version, device, setDevice, css }: {
+  src: string; version: string; css: string;
+  device: keyof typeof WIDTHS; setDevice: (device: keyof typeof WIDTHS) => void;
+}) {
   const frame = useRef<HTMLIFrameElement>(null);
   const shown = useRef({ src, version });
   const box = useRef<HTMLDivElement>(null);
-  const [device, setDevice] = useState<keyof typeof WIDTHS>("desktop");
+  const [loaded, setLoaded] = useState(0);
+  useEffect(() => {
+    const doc = frame.current?.contentDocument;
+    if (!doc) return;
+    // Hosted pages fetch their content after the frame loads.
+    const apply = () => {
+      const style = doc.getElementById("site-typography");
+      if (!style) return false;
+      if (style.textContent !== css) style.textContent = css;
+      return true;
+    };
+    if (apply()) return;
+    const observer = new MutationObserver(() => { if (apply()) observer.disconnect(); });
+    observer.observe(doc, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [css, loaded]);
   const [size, setSize] = useState({ width: 0, height: 0 });
 
   useEffect(() => {
@@ -39,7 +57,7 @@ export function Preview({ src, version }: { src: string; version: string }) {
   return (
     <aside className="bd-preview" aria-label="Xem trước">
       <div className="bd-preview-bar">
-        <span>Xem trước bản đã lưu</span>
+        <span>Xem trước</span>
         <button
           type="button"
           aria-pressed={device === "desktop"}
@@ -54,6 +72,7 @@ export function Preview({ src, version }: { src: string; version: string }) {
       <div className="bd-preview-box" ref={box}>
         <iframe
           ref={frame}
+          onLoad={() => setLoaded(n => n + 1)}
           src={src}
           title="Xem trước website"
           style={{

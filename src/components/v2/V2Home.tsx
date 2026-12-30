@@ -37,15 +37,19 @@ export function V2Home({ language }: { language: Language }) {
       <main>
         <section className="v2-hero" id="top">
           <div className="v2-hero-back" aria-hidden="true">
-            {hero.image ? (
+            {hero.image || hero.mobileImage ? (
               <div className="v2-banner" style={{ "--dim": `${hero.dim}%` } as CSSProperties}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={hero.image} alt="" fetchPriority="high" />
+                <picture>
+                  {hero.mobileImage && <source media="(max-width: 809px)" srcSet={hero.mobileImage} />}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={hero.image || hero.mobileImage} alt="" fetchPriority="high" />
+                </picture>
               </div>
             ) : (
               <div className="v2-glow" />
             )}
             <p className="v2-mark" style={fit}>
+              <span className="joined" aria-hidden="true" style={{ "--i": 0 } as CSSProperties}>{site.wordmark}</span>
               {letters.map((letter, index) => (
                 <span key={index} style={{ "--i": index } as CSSProperties}>
                   {letter === " " ? "\u00a0" : letter}
@@ -75,11 +79,14 @@ export function V2Home({ language }: { language: Language }) {
           </div>
         </section>
 
-        {about.image ? (
+        {about.image || about.mobileImage ? (
           <section className="v2-showcase" aria-label={about.imageAlt || undefined}>
             <div className="v2-showcase-frame" data-v2-zoom="">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={about.image} alt={about.imageAlt} />
+              <picture>
+                {about.mobileImage && <source media="(max-width: 809px)" srcSet={about.mobileImage} />}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={about.image || about.mobileImage} alt={about.imageAlt} />
+              </picture>
             </div>
           </section>
         ) : null}
@@ -105,10 +112,13 @@ export function V2Home({ language }: { language: Language }) {
                   ))}
                 </div>
                 <div className="v2-card-media">
-                  {project.cover ? (
+                  {project.cover || project.mobileImage ? (
                     <div data-v2-drift="">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={project.cover} alt="" />
+                      <picture>
+                        {project.mobileImage && <source media="(max-width: 809px)" srcSet={project.mobileImage} />}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={project.cover || project.mobileImage} alt="" />
+                      </picture>
                     </div>
                   ) : null}
                 </div>

@@ -1,3 +1,4 @@
+import { cleanTypography } from "./typography";
 import "server-only";
 
 import { randomUUID } from "node:crypto";
@@ -110,6 +111,7 @@ export function cleanSite(input: unknown): Site {
     defaultLanguage: isLanguage(site.defaultLanguage) ? site.defaultLanguage : "en",
     theme: site.theme === "light" ? "light" : "dark",
     font: text(site.font),
+    typography: cleanTypography(site.typography),
     timeZone: timeZone(site.timeZone),
     languages,
   };
@@ -160,12 +162,14 @@ function cleanContent(input: unknown): Content {
       title: text(hero.title),
       scroll: text(hero.scroll),
       image: image(hero.image),
+      mobileImage: image(hero.mobileImage),
       dim: Math.min(90, Math.max(0, Math.round(Number(hero.dim)) || 0)),
     },
     about: {
       title: text(about.title),
       paragraphs: items(about.paragraphs, (item) => ({ text: text(item.text) })),
       image: image(about.image),
+      mobileImage: image(about.mobileImage),
       imageAlt: text(about.imageAlt),
     },
     work: {
@@ -178,10 +182,12 @@ function cleanContent(input: unknown): Content {
         client: text(item.client),
         year: text(item.year),
         cover: image(item.cover),
+        mobileImage: image(item.mobileImage),
         overview: rich(item.overview),
         scope: lines(item.scope),
         gallery: items(item.gallery, (shot) => ({
           src: image(shot.src),
+          mobileImage: image(shot.mobileImage),
           text: text(shot.text),
         })),
         slug: text(item.slug),

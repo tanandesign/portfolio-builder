@@ -3,7 +3,7 @@
 import { type Language, LANGUAGE_CODES } from "@/lib/languages";
 
 export type TextItem = { id: string; text: string };
-export type Shot = { id: string; src: string; text: string };
+export type Shot = { id: string; src: string; mobileImage?: string; text: string };
 
 export type SiteProject = {
   id: string;
@@ -13,6 +13,7 @@ export type SiteProject = {
   client: string;
   year: string;
   cover: string;
+  mobileImage?: string;
   overview: string;
   scope: string[];
   gallery: Shot[];
@@ -30,8 +31,8 @@ export type Content = {
   role: string;
   city: string;
   /** `dim` is how strongly the page colour covers the banner image, in percent. */
-  hero: { kicker: string; title: string; scroll: string; image: string; dim: number };
-  about: { title: string; paragraphs: TextItem[]; image: string; imageAlt: string };
+  hero: { kicker: string; title: string; scroll: string; image: string; mobileImage?: string; dim: number };
+  about: { title: string; paragraphs: TextItem[]; image: string; mobileImage?: string; imageAlt: string };
   work: { title: string; muted: string; text: string; projects: SiteProject[] };
   notes: { title: string; muted: string; items: Note[] };
   skills: TextItem[];
@@ -47,6 +48,7 @@ export type Site = {
   defaultLanguage: Language;
   theme: Theme;
   font: string;
+  typography?: import("./typography").Typography;
   timeZone: string;
   /** Always holds the default language; the others start as a clone of it. */
   languages: Partial<Record<Language, Content>>;

@@ -565,3 +565,23 @@
 .ck-font-size-dropdown .ck-list .ck-button__label {
   font-size: 14px !important;
 }
+
+.bd-pair { display: grid; gap: 8px; min-width: 0; }
+.bd-pair > strong { font-size: 14px; }
+.bd-variants {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px;
+}
+.bd-variants .bd-field { min-width: 0; margin: 0; }
+.bd-variants .bd-drop { flex: 1; align-content: center; justify-content: center; text-align: center; }
+.bd-variants .bd-drop img { width: 100%; height: 112px; object-fit: contain; }
+.bd-variants .bd-error { overflow-wrap: anywhere; min-width: 0; }
+
+.bd-type { display:grid; gap:16px; padding:18px; border:1px solid var(--line); border-radius:16px; }
+.bd-type-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.bd-type .bd-field { min-width:0; margin:0; grid-template-columns:minmax(0,1fr); }
+.bd-type .bd-field > span { font-size:13px; }
+.bd-type select { max-width:100%; }
+.bd-specimen { min-width:0; max-height:230px; overflow:auto; padding:22px 16px; background:#1d1d1d; border-radius:10px; white-space:pre-wrap; overflow-wrap:break-word; }
+.bd-type small { color:#aaa; line-height:1.5; }
