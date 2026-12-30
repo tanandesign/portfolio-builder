@@ -304,7 +304,7 @@ export function Builder({
           label="Banner nền"
           value={hero.image}
           onChange={(image) => setHero({ image })}
-          hint="Ảnh hoặc GIF động, tối đa 50MB. Ảnh ngang từ 1920px là đẹp nhất. Bỏ trống thì dùng nền đỏ mặc định."
+          hint="GIF động tối đa 100 MB, ảnh khác tối đa 50 MB. Ảnh ngang từ 1920px là đẹp nhất. Bỏ trống thì dùng nền đỏ mặc định."
         />
         {hero.image ? (
           <label className="bd-field">

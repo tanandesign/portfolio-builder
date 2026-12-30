@@ -15,6 +15,20 @@ export async function POST(request: Request) {
 
   const file = (await request.formData()).get("file");
   if (!(file instanceof File)) return fail("Chưa chọn ảnh.", 400);
+  if (/^GIF8[79]a$/.test(await file.slice(0, 6).text())) {
+    if (file.size > 100 * 1024 * 1024) return fail("GIF tối đa 100 MB.", 413);
+    const data = Buffer.from(await file.arrayBuffer());
+    try {
+      await sharp(data, { animated: true, limitInputPixels: MAX_PIXELS }).metadata();
+    } catch {
+      return fail("Không đọc được GIF.", 415);
+    }
+    const hash = createHash("sha256").update(data).digest("hex").slice(0, 10);
+    const name = `animation-${hash}.gif`;
+    await mkdir(FOLDER, { recursive: true });
+    await writeFile(path.join(FOLDER, name), data);
+    return Response.json({ src: `/uploads/${name}` });
+  }
   if (file.size > MAX_BYTES) return fail("Ảnh lớn hơn 50MB.", 413);
 
   // Re-encoding proves the file is an image and keeps the site light.
