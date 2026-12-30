@@ -1,0 +1,68 @@
+/* Text written in CKEditor. The project pages and the editor in Builder share
+   these rules, so both show the same thing. Doubled to win over CKEditor's own. */
+
+.rich.rich > * + * {
+  margin-top: 0.8em;
+}
+
+.rich.rich :is(h2, h3, h4) {
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.rich.rich h2 {
+  font-size: 1.8em;
+}
+
+.rich.rich h3 {
+  font-size: 1.4em;
+}
+
+.rich.rich h4 {
+  font-size: 1.15em;
+}
+
+.rich.rich strong {
+  font-weight: 700;
+}
+
+.rich.rich i {
+  font-style: italic;
+}
+
+.rich.rich :is(ul, ol) {
+  padding-left: 1.3em;
+}
+
+.rich.rich ul {
+  list-style: disc;
+}
+
+.rich.rich ol {
+  list-style: decimal;
+}
+
+.rich.rich li + li {
+  margin-top: 0.3em;
+}
+
+.rich.rich a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.rich.rich blockquote {
+  margin-inline: 0;
+  padding-left: 1em;
+  border-left: 3px solid #ff2a1a;
+  font-style: normal;
+}
+
+.rich.rich hr {
+  height: 1px;
+  margin-block: 1.4em;
+  border: 0;
+  background: currentColor;
+  opacity: 0.25;
+}
