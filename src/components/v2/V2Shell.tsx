@@ -2,7 +2,7 @@ import { V2Chrome } from "@/components/v2/V2Chrome";
 import { fontFamily } from "@/lib/fonts";
 import type { Language } from "@/lib/languages";
 import { languagesOf, rootOf } from "@/lib/site";
-import { contentOf, readSite } from "@/lib/site-store";
+import { contentOf, readSite } from "@/lib/live-store";
 
 /** Navigation, menu and theme around every page of one language. */
 export function V2Shell({ language, children }: { language: Language; children: React.ReactNode }) {

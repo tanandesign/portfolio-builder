@@ -9,16 +9,7 @@ const lanAddresses = Object.values(networkInterfaces())
   .map((address) => address.address);
 
 const nextConfig: NextConfig = {
-  allowedDevOrigins: lanAddresses,
-  cacheComponents: true,
-  // Builder saves the whole site as one JSON payload; images are sent separately.
-  experimental: { serverActions: { bodySizeLimit: "5mb" } },
-  // Links shared before Version 2 became the official site.
-  redirects: async () => [
-    { source: "/v2", destination: "/", permanent: false },
-    { source: "/v2/:path*", destination: "/:path*", permanent: false },
-  ],
-  partialPrefetching: true,
+  output: "export", images: {unoptimized:true}, trailingSlash:true,
   turbopack: {
     rules: {
       "*.css": {

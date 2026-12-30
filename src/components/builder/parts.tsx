@@ -1,5 +1,6 @@
 "use client";
 
+import { uploadGif } from "./uploadGif";
 import { type DragEvent, type ReactNode, useRef, useState } from "react";
 
 /** Merges a change into the latest value, so slow uploads never undo newer typing. */
@@ -58,6 +59,7 @@ export function LinesField({
 }
 
 async function upload(file: File): Promise<string> {
+  if (/^GIF8[79]a$/.test(await file.slice(0,6).text())) return uploadGif(file);
   const body = new FormData();
   body.append("file", file);
   const response = await fetch("/builder/upload", { method: "POST", body }).catch(() => null);

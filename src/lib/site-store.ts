@@ -1,51 +1,6 @@
-import "server-only";
-
-import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
-import { rename, writeFile } from "node:fs/promises";
-import path from "node:path";
 import sanitizeHtml from "sanitize-html";
 import { isLanguage, type Language, LANGUAGE_CODES } from "@/lib/languages";
-import { type Content, languagesOf, type Site } from "@/lib/site";
-
-const FILE = path.join(process.cwd(), "content", "site.json");
-
-/** Synchronous on purpose: Next.js prerenders pages that only do synchronous reads. */
-export function readSite(): Site {
-  return JSON.parse(readFileSync(FILE, "utf8"));
-}
-
-export const hasLanguage = (code: string): code is Language =>
-  languagesOf(readSite()).some((known) => known === code);
-
-export function contentOf(language: Language): Content {
-  const content = readSite().languages[language];
-  if (!content) throw new Error(`content/site.json has no "${language}" copy`);
-  return content;
-}
-
-/** Project addresses for generateStaticParams, which needs at least one. */
-export function slugsOf(language: Language) {
-  const slugs = contentOf(language).work.projects.map(({ slug }) => slug);
-  return slugs.length ? slugs : ["none"];
-}
-
-/** Rich text as one plain line, for search results. */
-export const plainText = (html: string) =>
-  sanitizeHtml(html.replace(/<(br|\/p|\/h\d|\/li)\b/g, " $&"), { allowedTags: [] })
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&amp;/g, "&")
-    .replace(/\s+/g, " ")
-    .trim();
-
-export async function writeSite(site: Site) {
-  // Write beside the file and swap, so a crash can never leave half a site.
-  const draft = `${FILE}.tmp`;
-  await writeFile(draft, `${JSON.stringify(site, null, 2)}\n`, "utf8");
-  await rename(draft, FILE);
-}
+import { type Content, type Site } from "@/lib/site";
 
 export function slugify(text: string) {
   return text
@@ -134,7 +89,7 @@ function cleanContent(input: unknown): Content {
       .map(raw)
       .map((item) => {
         let id = text(item.id);
-        if (!id || seen.has(id)) id = randomUUID();
+        if (!id || seen.has(id)) id = crypto.randomUUID();
         seen.add(id);
         return { id, ...read(item) };
       })

@@ -304,7 +304,7 @@ export function Builder({
           label="Banner nền"
           value={hero.image}
           onChange={(image) => setHero({ image })}
-          hint="GIF động tối đa 100 MB, ảnh khác tối đa 50 MB. Ảnh ngang từ 1920px là đẹp nhất. Bỏ trống thì dùng nền đỏ mặc định."
+          hint="GIF động tối đa 100 MB, ảnh khác tối đa 12 MB. Ảnh ngang từ 1920px là đẹp nhất. Bỏ trống thì dùng nền đỏ mặc định."
         />
         {hero.image ? (
           <label className="bd-field">
@@ -711,7 +711,7 @@ export function Builder({
               ? "Đang lưu…"
               : dirty
                 ? "Có thay đổi chưa lưu"
-                : "Đã lưu")}
+                : "Đã lưu • Mọi người đều có thể chỉnh sửa")}
         </p>
         <a className="bd-button" href={previewRoot || "/"} target="_blank">
           Mở website
@@ -719,11 +719,11 @@ export function Builder({
         <button
           type="button"
           className="bd-primary"
-          title="Ctrl + S"
+          title="Ctrl + S — Thay đổi sẽ hiển thị với mọi người"
           disabled={saving || !dirty}
           onClick={save}
         >
-          Lưu
+          Lưu công khai
         </button>
       </header>
       <nav className="bd-tabs" aria-label="Các phần của website">

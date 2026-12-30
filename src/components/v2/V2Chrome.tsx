@@ -4,8 +4,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { V2Cursor } from "@/components/v2/V2Cursor";
 import { setMotion, useMotion } from "@/components/v2/useMotion";
@@ -45,7 +43,7 @@ export function V2Chrome({
 }: Props) {
   const { ui } = LANGUAGES[language];
   const root = languages.find(({ code }) => code === language)?.root ?? "";
-  const pathname = usePathname();
+  const pathname = window.location.pathname.replace(/\/$/, "") || "/";
   const motion = useMotion();
   const dark = (useThemeChoice() || theme) === "dark";
   const [open, setOpen] = useState(false);
@@ -142,7 +140,7 @@ export function V2Chrome({
   const switcher =
     languages.length > 1
       ? languages.map(({ code, root: target, slugs }) => (
-          <Link
+          <a
             key={code}
             href={slugs[slug] ? `${target}/work/${slugs[slug]}` : target || "/"}
             hrefLang={code}
@@ -152,17 +150,17 @@ export function V2Chrome({
             aria-current={code === language || undefined}
           >
             {LANGUAGES[code].short}
-          </Link>
+          </a>
         ))
       : null;
 
   return (
     <div className="v2" lang={language} data-theme={theme} style={{ fontFamily: `${font}, sans-serif` }}>
       <header className={`v2-nav${lightNav && !open ? " flip" : ""}`}>
-        <Link className="v2-logo" href={root || "/"} aria-label={`${name}, ${ui.home}`}>
+        <a className="v2-logo" href={root || "/"} aria-label={`${name}, ${ui.home}`}>
           <span className="v2-logo-mark" aria-hidden="true" />
           <span className="v2-logo-name">{name}</span>
-        </Link>
+        </a>
         <div className="v2-nav-right">
           {switcher ? (
             <div className="v2-langs" role="group" aria-label={ui.language}>

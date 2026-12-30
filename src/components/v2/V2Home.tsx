@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import type { CSSProperties } from "react";
 import { V2Contact } from "@/components/v2/V2Contact";
 import { V2Motion } from "@/components/v2/V2Motion";
@@ -7,7 +6,7 @@ import { V2Notes } from "@/components/v2/V2Notes";
 import { V2Words } from "@/components/v2/V2Words";
 import { type Language, LANGUAGES } from "@/lib/languages";
 import { isWeb, languagesOf, rootOf, toHref } from "@/lib/site";
-import { contentOf, readSite } from "@/lib/site-store";
+import { contentOf, readSite } from "@/lib/live-store";
 
 export function homeMetadata(language: Language): Metadata {
   const site = readSite();
@@ -93,7 +92,7 @@ export function V2Home({ language }: { language: Language }) {
           </div>
           <div className="v2-grid">
             {work.projects.map((project) => (
-              <Link
+              <a
                 className="v2-card"
                 href={`${root}/work/${project.slug}`}
                 key={project.id}
@@ -114,7 +113,7 @@ export function V2Home({ language }: { language: Language }) {
                 </div>
                 <h3>{project.title}</h3>
                 <p>{[project.client, project.category].filter(Boolean).join(", ")}</p>
-              </Link>
+              </a>
             ))}
           </div>
         </section>

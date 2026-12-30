@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { V2Motion } from "@/components/v2/V2Motion";
 import { V2Words } from "@/components/v2/V2Words";
 import { type Language, LANGUAGES } from "@/lib/languages";
 import { languagesOf, rootOf } from "@/lib/site";
-import { contentOf, plainText, readSite } from "@/lib/site-store";
+import { contentOf, plainText, readSite } from "@/lib/live-store";
 
 export function caseMetadata(language: Language, slug: string): Metadata {
   const site = readSite();
@@ -75,15 +74,15 @@ export function V2Case({ language, slug }: { language: Language; slug: string })
           ))}
         </div>
         <p>
-          <Link href={`${root || "/"}#work`}>{LANGUAGES[language].ui.backToWork}</Link>
+          <a href={`${root || "/"}#work`}>{LANGUAGES[language].ui.backToWork}</a>
         </p>
         <div className="v2-more">
           {projects
             .filter((item) => item.slug !== project.slug)
             .map((item) => (
-              <Link key={item.slug} href={`${root}/work/${item.slug}`}>
+              <a key={item.slug} href={`${root}/work/${item.slug}`}>
                 {item.title}
-              </Link>
+              </a>
             ))}
         </div>
       </article>
