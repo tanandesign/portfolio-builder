@@ -1,0 +1,76 @@
+.sm-manager,
+.sm-settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.sm-tools,
+.sm-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.sm-row {
+  border: 1px solid transparent;
+  border-bottom-color: #292929;
+  border-radius: 8px;
+  cursor: grab;
+  padding: 3px 8px;
+}
+.sm-row[data-current="true"] {
+  background: #271814;
+  border-color: #ff5931;
+}
+.sm-manager button,
+.sm-tools select {
+  background: #202020;
+  color: inherit;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 8px 11px;
+  cursor: pointer;
+}
+.sm-row button {
+  background: transparent;
+  border: none;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.sm-manager button:hover {
+  background: #393939;
+}
+.sm-manager button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.sm-tools label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  text-transform: capitalize;
+}
+.sm-tools input {
+  width: auto;
+  accent-color: #ff5931;
+}
+.sm-settings {
+  border: 1px solid #303030;
+  border-radius: 16px;
+  padding: 16px;
+}
+.sm-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+  gap: 12px;
+}
+.sm-manager small {
+  color: #aaa;
+}
+
+@media (max-width:1099px){
+.bd-app:has(.sm-manager) {grid-template:"top" auto "tabs" auto "preview" 35dvh "form" minmax(0,1fr)/minmax(0,1fr)}
+.bd-app:has(.sm-manager) .bd-preview {display:flex;min-height:0}
+.bd-app:has(.sm-manager) .bd-preview-bar {justify-content:center;padding:4px;gap:2px}
+.bd-app:has(.sm-manager) .bd-preview-bar span {display:none}
+}

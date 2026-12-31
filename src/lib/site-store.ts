@@ -158,6 +158,7 @@ function cleanContent(input: unknown): Content {
   };
 
   return {
+    layout: cleanLayout(site.layout,false,image),
     name: text(site.name),
     wordmark: text(site.wordmark).slice(0, 12),
     role: text(site.role),
@@ -190,6 +191,8 @@ function cleanContent(input: unknown): Content {
         category: text(item.category),
         client: text(item.client),
         year: text(item.year),
+        layout: cleanLayout(item.layout,true,image),
+        hidden: item.hidden === true || undefined,
         cover: image(item.cover),
         card: cleanCard(item.card),
         mobileImage: image(item.mobileImage),
@@ -239,3 +242,5 @@ function cleanContent(input: unknown): Content {
     },
   };
 }
+
+import {cleanLayout} from "./sections";

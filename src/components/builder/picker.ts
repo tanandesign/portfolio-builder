@@ -36,7 +36,7 @@ function fieldFor(el: HTMLElement, muted: boolean): Pick["field"] {
     if (el.matches(".v2-pill")) return c => bind(c.experience.items.find(p=>p.id===id),"period");
     if (el.matches(".v2-contact-grid a")) return c => bind(c.contact.links.find(p=>p.id===id),"label");
   }
-  if (el.matches(".v2-card h3,.v2-case h1,.v2-more a")) {
+  if (el.matches(".v2-card h3,.rel-card h3,.v2-case h1,.v2-more a")) {
     const slug = (el.closest("a")?.pathname || el.ownerDocument.location.pathname).split("/").filter(Boolean).pop();
     const noteId = el.closest<HTMLElement>("[data-highlight-id]")?.dataset.highlightId;
     return c => {

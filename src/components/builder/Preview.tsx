@@ -7,7 +7,8 @@ import { enablePicker, type Pick } from "./picker";
 const WIDTHS = { desktop: 1280, mobile: 390 };
 
 /** The real site in a frame, drawn at full size and scaled down to fit. */
-export function Preview({ src, version, device, setDevice, css, labelStyle, onEditCard, onPick }: {
+export function Preview({ draft,language,src, version, device, setDevice, css, labelStyle, onEditCard, onPick }: {
+  draft?:import("@/lib/site").Content; language:string;
   onPick: (pick: Pick) => void;
   labelStyle: string;
   onEditCard: (id: string) => void;
@@ -19,11 +20,24 @@ export function Preview({ src, version, device, setDevice, css, labelStyle, onEd
   const box = useRef<HTMLDivElement>(null);
   const [picking, setPicking] = useState(true);
   const [loaded, setLoaded] = useState(0);
+  const [tablet,setTablet]=useState(false);
+  const managing=!!draft;
+  useEffect(()=>{
+    const doc=frame.current?.contentDocument;
+    if (!doc||!loaded)return;
+    Object.assign(doc,{layoutDraft:{language,content:draft}});
+    doc.dispatchEvent(new CustomEvent("portfolio-layout"));
+    if(!draft)return;
+    const block=(e:MouseEvent)=>{if((e.target as Element)?.closest("a"))e.preventDefault()};
+    doc.addEventListener("click",block,true);
+    return ()=>doc.removeEventListener("click",block,true);
+  },[loaded,draft,language]);
   useEffect(() => {
     const doc = frame.current?.contentDocument;
     if (!doc) return;
     // Hosted pages fetch their content after the frame loads.
     const apply = () => {
+      if (!doc.documentElement?.hasAttribute("data-preview-ready")) return false;
       const style = doc.getElementById("site-typography");
       if (!style) return false;
       if (style.textContent !== css) style.textContent = css;
@@ -33,19 +47,19 @@ export function Preview({ src, version, device, setDevice, css, labelStyle, onEd
     };
     if (apply()) return;
     const observer = new MutationObserver(() => { if (apply()) observer.disconnect(); });
-    observer.observe(doc, { childList: true, subtree: true });
+    observer.observe(doc, { childList: true, subtree: true, attributes:true, attributeFilter:["data-preview-ready"] });
     return () => observer.disconnect();
   }, [css, labelStyle, loaded]);
   const pick = useEffectEvent((value: Pick) => onPick(value));
   useEffect(() => {
     const doc = frame.current?.contentDocument;
-    if (picking && loaded && doc) return enablePicker(doc, pick);
-  }, [picking, loaded]);
+    if (!managing && picking && loaded && doc) return enablePicker(doc, pick);
+  }, [picking, loaded, managing]);
   // Only the authenticated parent adds these controls to its own preview.
   const edit = useEffectEvent((id: string) => onEditCard(id));
   useEffect(() => {
     const doc = frame.current?.contentDocument;
-    if (!doc || !loaded) return;
+    if (managing || !doc || !loaded) return;
     const button = doc.createElement("button");
     button.type = "button";
     button.textContent = "Edit";
@@ -67,7 +81,7 @@ export function Preview({ src, version, device, setDevice, css, labelStyle, onEd
       button.remove();
       doc.removeEventListener("pointerover", hover);
     };
-  }, [loaded]);
+  }, [loaded,managing]);
   const [size, setSize] = useState({ width: 0, height: 0 });
 
   useEffect(() => {
@@ -91,23 +105,23 @@ export function Preview({ src, version, device, setDevice, css, labelStyle, onEd
   });
   useEffect(() => refresh(), [src, version]);
 
-  const width = WIDTHS[device];
+  const width = managing&&tablet?900:WIDTHS[device];
   const scale = Math.min(1, size.width / width) || 1;
 
   return (
     <aside className="bd-preview" aria-label="Xem trước">
       <div className="bd-preview-bar">
         <span>Xem trước</span>
-        <button type="button" aria-pressed={picking} onClick={() => setPicking(!picking)}
-          title="Bật để chọn chữ. Tắt để mở liên kết trong bản xem trước.">Chọn chữ</button>
+        {managing?<button type="button" aria-pressed={tablet} onClick={()=>setTablet(true)}>Tablet</button>:<button type="button" aria-pressed={picking} onClick={() => setPicking(!picking)}
+          title="Bật để chọn chữ. Tắt để mở liên kết trong bản xem trước.">Chọn chữ</button>}
         <button
           type="button"
-          aria-pressed={device === "desktop"}
-          onClick={() => setDevice("desktop")}
+          aria-pressed={width === WIDTHS.desktop}
+          onClick={() => {setTablet(false);setDevice("desktop")}}
         >
           Máy tính
         </button>
-        <button type="button" aria-pressed={device === "mobile"} onClick={() => setDevice("mobile")}>
+        <button type="button" aria-pressed={width === WIDTHS.mobile} onClick={() => {setTablet(false);setDevice("mobile")}}>
           Điện thoại
         </button>
       </div>

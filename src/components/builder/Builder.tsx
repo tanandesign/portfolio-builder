@@ -33,8 +33,10 @@ const RichText = dynamic(() => import("@/components/builder/RichText"), {
   loading: () => <small>Đang mở trình soạn thảo…</small>,
 });
 
+import {SectionManager} from "./SectionManager";
 const TABS = [
   { id: "general", label: "Chung", hash: "top" },
+  { id:"sections",label:"Section Manager",hash:"top" },
   { id: "hero", label: "Mở đầu", hash: "top" },
   { id: "about", label: "Giới thiệu", hash: "about" },
   { id: "work", label: "Dự án", hash: "work" },
@@ -49,6 +51,7 @@ type TabId = (typeof TABS)[number]["id"];
 
 /** What "copy this section again" replaces on each tab. */
 const PARTS: Record<TabId, (keyof Content)[]> = {
+  sections:["layout"],
   general: ["name", "wordmark", "role", "city"],
   hero: ["hero", "wordmark"],
   about: ["about"],
@@ -240,6 +243,7 @@ export function Builder({
   const previewRoot = saved.languages[language] ? rootOf(saved, language) : "";
 
   const panels: Record<TabId, ReactNode> = {
+    sections:<SectionManager site={site} page={page} setPage={setPage} edit={edit} save={()=>void save()} disabled={saving||!dirty}/>,
     general: (
       <>
         <Field
@@ -857,7 +861,7 @@ export function Builder({
         <h2>{current.label}</h2>
         {panels[tab]}
       </main>
-      <Preview
+      <Preview draft={tab==="sections"?site:undefined} language={language}
         onPick={pick => {
           setTypeGroup(pick.group);
           setPickedText(pick);

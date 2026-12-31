@@ -6,6 +6,8 @@ export type TextItem = { id: string; text: string };
 export type Shot = { id: string; src: string; mobileImage?: string; text: string };
 
 export type SiteProject = {
+  hidden?: boolean;
+  layout?: import("./sections").Block[];
   card?: import("./card").Card;
   id: string;
   slug: string;
@@ -27,6 +29,7 @@ export type SiteLink = { id: string; label: string; url: string };
 
 /** One language's copy of everything a visitor reads or sees. */
 export type Content = {
+  layout?: import("./sections").Block[];
   name: string;
   wordmark: string;
   role: string;

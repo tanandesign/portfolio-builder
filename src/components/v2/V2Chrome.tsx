@@ -115,8 +115,10 @@ export function V2Chrome({
         lastBlur = blur;
       }
       setScrolled(window.scrollY > window.innerHeight * 0.8);
-      const rect = document.querySelector(".v2-craft")?.getBoundingClientRect();
-      setLightNav(!!rect && rect.top < 72 && rect.bottom > 72);
+      setLightNav(Array.from(document.querySelectorAll(".v2-craft")).some(el=>{
+        const rect=el.getBoundingClientRect();
+        return rect.top<72 && rect.bottom>72;
+      }));
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();

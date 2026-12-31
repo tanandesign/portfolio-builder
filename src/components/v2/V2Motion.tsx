@@ -15,9 +15,9 @@ gsap.registerPlugin(useGSAP, ScrollTrigger, CustomEase);
  * only touches the DOM after that page has hydrated.
  * Hero and case titles enter with CSS keyframes (.v2-intro) instead.
  */
-export function V2Motion({ children }: { children: React.ReactNode }) {
+export function V2Motion({ children,editing }: { editing?:boolean;children: React.ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
-  const on = useMotion();
+  const on = useMotion() && !editing;
   const theme = useThemeChoice();
 
   useGSAP(
@@ -29,12 +29,11 @@ export function V2Motion({ children }: { children: React.ReactNode }) {
       const all = (selector: string) => gsap.utils.toArray<HTMLElement>(selector, scope);
 
       // Hero layers drift at different speeds as the page scrolls away.
-      const hero = scope.querySelector(".v2-hero");
-      if (hero) {
+      for (const hero of scope.querySelectorAll(".v2-hero")) {
         const leave = { trigger: hero, start: "top top", end: "bottom top", scrub: true };
         const drift = (amount: number) => () => window.innerHeight * amount;
-        gsap.to(".v2-hero-copy", { y: drift(0.2), ease: "none", scrollTrigger: { ...leave } });
-        gsap.to(".v2-hero-back", { y: drift(0.4), ease: "none", scrollTrigger: { ...leave } });
+        gsap.to(hero.querySelector(".v2-hero-copy"), { y: drift(0.2), ease: "none", scrollTrigger: { ...leave } });
+        gsap.to(hero.querySelector(".v2-hero-back"), { y: drift(0.4), ease: "none", scrollTrigger: { ...leave } });
       }
 
       all("[data-v2-words]").forEach((heading) => {
@@ -110,7 +109,7 @@ export function V2Motion({ children }: { children: React.ReactNode }) {
             y: 0,
             ease: "none",
             scrollTrigger: {
-              trigger: ".v2-craft-grid",
+              trigger: card.closest(".v2-craft-grid"),
               start: "top bottom",
               end: "center center",
               scrub: 0.6,
@@ -119,8 +118,7 @@ export function V2Motion({ children }: { children: React.ReactNode }) {
         );
       });
 
-      const giant = scope.querySelector(".v2-giant");
-      if (giant) {
+      for (const giant of scope.querySelectorAll(".v2-giant")) {
         gsap.fromTo(
           giant,
           { yPercent: 45, opacity: 0 },
@@ -129,9 +127,9 @@ export function V2Motion({ children }: { children: React.ReactNode }) {
             opacity: 1,
             ease: "none",
             scrollTrigger: {
-              trigger: ".v2-contact-grid",
+              trigger: giant.closest(".v2-contact")?.querySelector(".v2-contact-grid"),
               start: "bottom bottom",
-              endTrigger: scope,
+              endTrigger: giant.closest(".v2-contact"),
               end: "bottom bottom",
               scrub: true,
             },
@@ -159,13 +157,13 @@ export function V2Motion({ children }: { children: React.ReactNode }) {
       const page = root.current?.closest(".v2");
       if (!on || !page || !root.current?.querySelector(".v2-craft")) return;
       const { backgroundColor, color } = getComputedStyle(page);
-      gsap.from(".v2-craft", {
+      for(const craft of root.current.querySelectorAll(".v2-craft")) gsap.from(craft, {
         backgroundColor,
         color,
         duration: 0.8,
         ease: "midu",
         scrollTrigger: {
-          trigger: ".v2-craft",
+          trigger: craft,
           start: "top 65%",
           toggleActions: "play none none reverse",
         },
