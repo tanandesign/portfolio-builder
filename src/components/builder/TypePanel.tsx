@@ -10,6 +10,12 @@ function samples(content: Content, language: Language, group: Group): string[] {
   const workTitle = [work.title, work.muted].filter(Boolean).join(" ");
   const notesTitle = [notes.title, notes.muted].filter(Boolean).join(" ");
   switch (group) {
+    case "status": return [content.role];
+    case "clock": return [content.city];
+    case "tag": return work.projects.flatMap(p=>[p.category,p.client]);
+    case "cardMeta": return work.projects.map(p=>[p.client,p.category].filter(Boolean).join(", "));
+    case "action": return [ui.getInTouch];
+    case "caseMeta": return work.projects.flatMap(p=>[p.category,p.scope.join(", "),p.title]);
     case "hero": return [hero.title];
     case "mark":
     case "footer": return [content.wordmark];
@@ -49,6 +55,9 @@ function samples(content: Content, language: Language, group: Group): string[] {
 }
 
 type Props = {
+  pickedText?: string;
+  clearPick: () => void;
+  field?: { value:string; set:(value:string)=>void };
   content: Content;
   language: Language;
   group: Group;
@@ -61,14 +70,16 @@ type Props = {
   defaultFont: string;
 };
 
-export function TypePanel({content, language, group, setGroup, value = {}, onChange, device, onDevice, fonts, defaultFont}: Props) {
+export function TypePanel({pickedText, clearPick, field, content, language, group, setGroup, value = {}, onChange, device, onDevice, fonts, defaultFont}: Props) {
   const [indices, setIndices] = useState<Partial<Record<Group, number>>>({});
   const projectGroup = group === "cards" || group === "description" || group === "project";
   const indexKey = projectGroup ? "project" : group;
   const texts = samples(content, language, group);
   const options = projectGroup ? texts : texts.filter(text => text.trim());
-  const index = Math.max(0, Math.min(indices[indexKey] ?? 0, options.length - 1));
-  const sample = options[index]?.trim();
+  const normalize = (s:string) => s.replace(/\s+/g," ").trim().toLowerCase();
+  const pickedIndex = pickedText ? options.findIndex(t => normalize(t) === normalize(pickedText)) : -1;
+  const index = pickedIndex >= 0 ? pickedIndex : Math.max(0, Math.min(indices[indexKey] ?? 0, options.length - 1));
+  const sample = field?.value ?? pickedText ?? options[index]?.trim();
   const current = value[device]?.[group] ?? {};
   const inherited = group.endsWith("Title") ? value[device]?.headings?.font : undefined;
   const fallback = fonts.find(f => f.id === (inherited || defaultFont)) ?? fonts[0];
@@ -105,7 +116,7 @@ export function TypePanel({content, language, group, setGroup, value = {}, onCha
       {options.length > 1 && (
         <label className="bd-field">
           <span>{projectGroup ? "Dự án xem trước" : "Nội dung xem trước"} · {index + 1}/{options.length}</span>
-          <select value={index} onChange={e => setIndices({...indices, [indexKey]: Number(e.target.value)})}>
+          <select value={index} onChange={e => { clearPick(); setIndices({...indices, [indexKey]: Number(e.target.value)}); }}>
             {options.map((text, i) => {
               const label = projectGroup ? content.work.projects[i].title : text;
               return <option key={i} value={i}>{i + 1}. {label.length > 56 ? label.slice(0, 56) + "…" : label}</option>;
@@ -113,6 +124,12 @@ export function TypePanel({content, language, group, setGroup, value = {}, onCha
           </select>
         </label>
       )}
+      {pickedText && <div className="bd-field">
+        {field && <label>Nội dung đã chọn
+          <textarea rows={2} value={field.value} onChange={e => field.set(e.target.value)} />
+        </label>}
+        <small>Kiểu chữ áp dụng cho cả nhóm trên thiết bị đang chọn.</small>
+      </div>}
       <div key={language + group + index} className="bd-specimen" aria-live="polite" style={{fontFamily:font,fontSize:current.size ?? 30,
         lineHeight:current.leading ?? 1.2, letterSpacing:(current.tracking ?? 0)+"em",fontKerning:current.kerning}}>
         {sample || <small>Chưa có nội dung cho nhóm này.</small>}

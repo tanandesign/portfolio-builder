@@ -50,6 +50,7 @@ export function V2Chrome({
   const dark = (useThemeChoice() || theme) === "dark";
   const [open, setOpen] = useState(false);
   const [clock, setClock] = useState("");
+  const headerRef = useRef<HTMLElement>(null);
   const [lightNav, setLightNav] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const lenisRef = useRef<Lenis | null>(null);
@@ -106,7 +107,13 @@ export function V2Chrome({
       gsap.ticker.lagSmoothing(0);
     }
 
+    let lastBlur = -1;
     const onScroll = () => {
+      const blur = Math.min(1, Math.max(0, window.scrollY / 120));
+      if (blur !== lastBlur) {
+        headerRef.current?.style.setProperty("--nav-glass", String(blur));
+        lastBlur = blur;
+      }
       setScrolled(window.scrollY > window.innerHeight * 0.8);
       const rect = document.querySelector(".v2-craft")?.getBoundingClientRect();
       setLightNav(!!rect && rect.top < 72 && rect.bottom > 72);
@@ -158,7 +165,7 @@ export function V2Chrome({
 
   return (
     <div className="v2" lang={language} data-theme={theme} style={{ fontFamily: `${font}, sans-serif` }}>
-      <header className={`v2-nav${lightNav && !open ? " flip" : ""}`}>
+      <header ref={headerRef} className={`v2-nav${lightNav && !open ? " flip" : ""}`}>
         <Link className="v2-logo" href={root || "/"} aria-label={`${name}, ${ui.home}`}>
           <span className="v2-logo-mark" aria-hidden="true" />
           <span className="v2-logo-name">{name}</span>

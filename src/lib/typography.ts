@@ -5,6 +5,12 @@ const groups = {
   mark: ["Chữ lớn đầu trang", ".v2-mark"],
   logo: ["Tên trên thanh điều hướng", ".v2-logo"],
   menu: ["Menu", ".v2-menu nav a"],
+  status: ["Chức danh trên thanh điều hướng", ".v2-status"],
+  clock: ["Giờ và thành phố", ".v2-clock"],
+  tag: ["Tag dự án", ".v2-tags span, .hl-tags span"],
+  cardMeta: ["Chú thích thẻ dự án", ".v2-card p, .hl-description"],
+  action: ["Nút liên hệ", ".v2-cta"],
+  caseMeta: ["Thông tin dự án", ".v2-case-cat, .v2-case-scope, .v2-more a"],
   headings: ["Tiêu đề các phần", ".v2-about h2, .v2-work-head h2, .v2-notes h2, .v2-craft h2, .v2-experience h2, .v2-contact h2"],
   body: ["Nội dung", ".v2-about-grid, .v2-work-head p, .v2-note p, .v2-craft-card p:last-child, .v2-exp p, .v2-exp li, .v2-contact-grid"],
   subheads: ["Tiêu đề phụ", ".v2-note h3, .v2-craft-card h3, .v2-exp h3"],
@@ -24,6 +30,7 @@ const groups = {
 export type Group = keyof typeof groups;
 export type Device = "desktop" | "mobile";
 export const groupKeys = Object.keys(groups) as Group[];
+export const groupSelector = (key: Group) => groups[key][1];
 export const groupLabel = (key: Group) => groups[key][0];
 export const metrics = {
   size: { label: "Cỡ chữ · px", min: 8, max: 480, step: 1 },

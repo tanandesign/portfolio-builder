@@ -1,5 +1,6 @@
 "use client";
 
+import type { Pick as TextPick } from "./picker";
 import { TypePanel } from "./TypePanel";
 import { typeCSS, type Device, type Group } from "@/lib/typography";
 import dynamic from "next/dynamic";
@@ -14,6 +15,13 @@ import {
   newId,
   type Patch,
 } from "@/components/builder/parts";
+import { gridFields, cleanGrid, gridPreview } from "@/lib/grid";
+import { CarouselEditor } from "./CarouselEditor";
+import { BannerPanel } from "./BannerPanel";
+import { HeroLabelPanel } from "./HeroLabels";
+import { bannerCSS } from "@/lib/banner";
+import { labelCSS, positionedLabels } from "@/lib/hero-labels";
+import { CardLayout } from "./CardLayout";
 import { Preview } from "@/components/builder/Preview";
 import type { FontChoice } from "@/lib/fonts";
 import { type Language, LANGUAGE_CODES, LANGUAGES } from "@/lib/languages";
@@ -82,8 +90,10 @@ export function Builder({
   const [picked, setPicked] = useState(initial.defaultLanguage);
   // Raised when a section is replaced, so editors that own their text reload it.
   const [copied, setCopied] = useState(0);
+  const [pickedText, setPickedText] = useState<TextPick>();
   const [typeGroup, setTypeGroup] = useState<Group>("hero");
   const [device, setDevice] = useState<Device>("desktop");
+  const [editCard, setEditCard] = useState("");
   const [tab, setTab] = useState<TabId>("general");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -103,7 +113,13 @@ export function Builder({
   /** The copy being edited. */
   const edit: Patch<Content> = (change) =>
     editAll((latest) => {
-      const content = latest.languages[language] as Content;
+      const current = latest.languages[language] as Content;
+      // Bind legacy highlights before a project title changes.
+      const content = { ...current, notes: { ...current.notes,
+        items: current.notes.items.map(note => note.projectId ? note : {
+          ...note, projectId: current.work.projects.find(p => p.title === note.name)?.id,
+        }),
+      } };
       return {
         languages: {
           ...latest.languages,
@@ -113,6 +129,7 @@ export function Builder({
     });
 
   const pick = (code: Language) => {
+    setPickedText(undefined);
     setPicked(code);
     if (all.languages[code]) return;
     editAll((latest) => ({
@@ -150,9 +167,10 @@ export function Builder({
         },
       }));
 
-  const save = async () => {
-    if (saving || !dirty) return;
-    const sent = all;
+  const save = async (carousel?: Content["notes"]) => {
+    if (saving || (!dirty && !carousel)) return false;
+    const sent = carousel ? { ...all, languages: { ...all.languages,
+      [language]: { ...site, notes: carousel } } } : all;
     setSaving(true);
     setError("");
     const result: SaveResult = await saveSite(sent).catch(() => ({
@@ -161,17 +179,19 @@ export function Builder({
     setSaving(false);
     if (!result.site) {
       setError(result.error);
-      return;
+      return false;
     }
     const { site: stored } = result;
     // Keep anything typed while the save was on its way.
     setAll((latest) =>
-      latest === sent ? stored : { ...latest, updatedAt: stored.updatedAt },
+      latest === all ? stored : { ...latest, updatedAt: stored.updatedAt },
     );
     setSaved(stored);
+    return true;
   };
 
   const onKey = useEffectEvent((event: KeyboardEvent) => {
+    if (document.querySelector("dialog.carousel-edit[open]")) return;
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
       event.preventDefault();
       void save();
@@ -202,6 +222,21 @@ export function Builder({
   ];
   const zones = ZONES.includes(all.timeZone) ? ZONES : [all.timeZone, ...ZONES];
   // The preview shows the saved site, where a new language does not exist yet.
+  const selectedField = pickedText?.field?.(site);
+  const field = selectedField && {
+    value: selectedField.value,
+    set: (value: string) => edit(latest => {
+      const copy = structuredClone(latest);
+      pickedText?.field?.(copy)?.set(value);
+      return copy;
+    }),
+  };
+  useEffect(() => {
+    if (pickedText) document.querySelector(".bd-type")?.scrollIntoView({block:"center"});
+  }, [pickedText]);
+  const englishHero = language === "vi" ? all.languages.en?.hero : undefined;
+  const linkedPosition = !!englishHero && hero.followEnglish !== false;
+  const previewLabels = positionedLabels(hero, englishHero);
   const previewRoot = saved.languages[language] ? rootOf(saved, language) : "";
 
   const panels: Record<TabId, ReactNode> = {
@@ -262,7 +297,8 @@ export function Builder({
             </label>
           ))}
         </fieldset>
-        <TypePanel content={site} language={language} group={typeGroup} setGroup={setTypeGroup}
+        <TypePanel content={site} language={language} group={typeGroup} setGroup={g => {setPickedText(undefined); setTypeGroup(g)}}
+          pickedText={pickedText?.text} clearPick={() => setPickedText(undefined)} field={field}
           value={all.typography} onChange={(typography) => editAll({ typography })}
           device={device} onDevice={setDevice} fonts={fonts} defaultFont={all.font} />
         <fieldset className="bd-fonts">
@@ -307,6 +343,15 @@ export function Builder({
           value={hero.scroll}
           onChange={(scroll) => setHero({ scroll })}
         />
+        {englishHero && <label className="bd-field">
+          <span><input type="checkbox" checked={linkedPosition}
+            onChange={e => setHero({followEnglish:e.target.checked, labels:previewLabels})}/> Đồng bộ vị trí chữ theo bản EN</span>
+          <small>Chỉnh vị trí ở EN. Bỏ chọn để đặt vị trí riêng cho VI.</small>
+        </label>}
+        {language === "en" && all.languages.vi && all.languages.vi.hero.followEnglish !== false &&
+          <small>Vị trí hai dòng chữ ở bản VI tự động theo bản EN.</small>}
+        <HeroLabelPanel linked={linkedPosition} hero={{...hero, labels:previewLabels}} device={device} setDevice={setDevice}
+          update={labels => setHero({ labels })} />
         <ImageField
           label="Banner nền"
           value={hero.image}
@@ -315,10 +360,12 @@ export function Builder({
           onChange={(image) => setHero({ image })}
           hint="GIF động tối đa 100 MB, ảnh khác tối đa 50 MB. Chỉ tải một ảnh để dùng chung cho cả hai màn hình."
         />
+        <BannerPanel value={hero.background} update={background => setHero({background})}
+          device={device} setDevice={setDevice} light={all.theme === "light"} />
         {hero.image || hero.mobileImage ? (
           <label className="bd-field">
             <span>
-              Độ phủ {all.theme === "dark" ? "tối" : "sáng"} lên banner: {hero.dim}%
+              Độ phủ màu nền lên banner: {hero.dim}%
             </span>
             <input
               type="range"
@@ -389,6 +436,23 @@ export function Builder({
           />
         </div>
         <Field label="Mô tả" rows={2} value={work.text} onChange={(text) => setWork({ text })} />
+        <details className="card-layout">
+          <summary>Khung và khoảng cách lưới</summary>
+          <p>Đơn vị px. Lề ngoài là khoảng trống tối thiểu mỗi bên. Trên màn hình nhỏ, lề và đệm tự thu gọn.</p>
+          {gridFields.map(([key, label, min, max]) => {
+            const value = cleanGrid(work.grid)[key];
+            return <label className="bd-grid-setting" key={key}>
+              {label}
+              <input type="range" min={min} max={max} value={value}
+                onChange={e => setWork({ grid: { ...cleanGrid(work.grid), [key]: +e.target.value } })}/>
+              <output>{value}px</output>
+            </label>;
+          })}
+          <button type="button" onClick={() => setWork({ grid: cleanGrid() })}>Đặt lại thông số lưới</button>
+        </details>
+        <CardLayout key={language} projects={work.projects} update={(id, card) =>
+          setWork(latest => ({ projects: latest.projects.map(p => p.id === id ? { ...p, card } : p) }))
+        } />
         <h3>Danh sách dự án ({work.projects.length})</h3>
         <List
           items={work.projects}
@@ -549,29 +613,8 @@ export function Builder({
             onChange={(muted) => setNotes({ muted })}
           />
         </div>
-        <h3>Các banner trong slider ({notes.items.length})</h3>
-        <List
-          items={notes.items}
-          onChange={(change) => setNotes((latest) => ({ items: change(latest.items) }))}
-          make={() => ({ id: newId(), text: "", name: "", role: "" })}
-          addLabel="Thêm banner"
-          title={(note) => <span>{note.name || "Banner mới"}</span>}
-        >
-          {(note, patch) => (
-            <>
-              <Field
-                label="Nội dung"
-                rows={4}
-                value={note.text}
-                onChange={(text) => patch({ text })}
-              />
-              <div className="bd-two">
-                <Field label="Tên" value={note.name} onChange={(name) => patch({ name })} />
-                <Field label="Dòng phụ" value={note.role} onChange={(role) => patch({ role })} />
-              </div>
-            </>
-          )}
-        </List>
+        <CarouselEditor request={editCard} clearRequest={() => setEditCard("")} notes={notes} projects={work.projects} language={language}
+          save={save} saving={saving} error={error} />
       </>
     ),
     skills: (
@@ -748,7 +791,7 @@ export function Builder({
           className="bd-primary"
           title="Ctrl + S"
           disabled={saving || !dirty}
-          onClick={save}
+          onClick={() => void save()}
         >
           Lưu
         </button>
@@ -760,6 +803,7 @@ export function Builder({
             type="button"
             aria-current={item.id === tab}
             onClick={() => {
+              setPickedText(undefined);
               setTab(item.id);
               setPage(`#${item.hash}`);
             }}
@@ -814,9 +858,21 @@ export function Builder({
         {panels[tab]}
       </main>
       <Preview
+        onPick={pick => {
+          setTypeGroup(pick.group);
+          setPickedText(pick);
+          setTab("general");
+        }}
+        onEditCard={id => {
+          if (!saving && notes.items.some(n => n.id === id)) {
+            setTab("notes");
+            setEditCard(id);
+          }
+        }}
         device={device}
         setDevice={setDevice}
-        css={typeCSS(all.typography, fonts)}
+        labelStyle={labelCSS(previewLabels) + bannerCSS(hero)}
+        css={typeCSS(all.typography, fonts) + gridPreview(work.grid)}
         version={saved.updatedAt}
         src={page.startsWith("#") ? `${previewRoot || "/"}${page}` : previewRoot + page}
       />

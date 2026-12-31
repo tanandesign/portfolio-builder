@@ -1,3 +1,7 @@
+import { ProjectBody } from "./ProjectBody";
+import { bannerCSS } from "@/lib/banner";
+import { labelCSS, positionedLabels } from "@/lib/hero-labels";
+import { gridVars } from "@/lib/grid";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { CSSProperties } from "react";
@@ -24,9 +28,11 @@ export function homeMetadata(language: Language): Metadata {
 
 export function V2Home({ language }: { language: Language }) {
   const site = contentOf(language);
-  const root = rootOf(readSite(), language);
+  const data = readSite();
+  const root = rootOf(data, language);
   const { ui } = LANGUAGES[language];
   const { hero, about, work, notes, skills, craft, experience, contact } = site;
+  const visibleNotes = notes.items.filter(n => !n.hidden);
   const letters = Array.from(site.wordmark);
   const fit = { "--n": letters.length } as CSSProperties;
   // Half of the marquee must be wider than any screen, or the loop shows a gap.
@@ -57,12 +63,13 @@ export function V2Home({ language }: { language: Language }) {
               ))}
             </p>
           </div>
+          <style id="hero-labels">{labelCSS(positionedLabels(hero, language === "vi" ? data.languages.en?.hero : undefined)) + bannerCSS(hero)}</style>
           <div className="v2-hero-copy v2-intro">
-            <p className="v2-kicker">{hero.kicker}</p>
+            <p className="v2-kicker"><span>{hero.kicker}</span></p>
             <h1>
               <V2Words text={hero.title} />
             </h1>
-            <p className="v2-scroll">{hero.scroll}</p>
+            <p className="v2-scroll"><span>{hero.scroll}</span></p>
           </div>
         </section>
 
@@ -72,7 +79,7 @@ export function V2Home({ language }: { language: Language }) {
           </h2>
           <div className="v2-about-grid">
             {about.paragraphs.map((paragraph) => (
-              <p key={paragraph.id} data-v2-reveal="">
+              <p data-copy-id={paragraph.id} key={paragraph.id} data-v2-reveal="">
                 {paragraph.text}
               </p>
             ))}
@@ -98,44 +105,33 @@ export function V2Home({ language }: { language: Language }) {
             </h2>
             <p data-v2-reveal="">{work.text}</p>
           </div>
-          <div className="v2-grid">
+          <div className="v2-project-frame" style={gridVars(work.grid) as CSSProperties}>
+          <div className="v2-project-container">
+          <div className={work.projects.some(p => p.card) ? "v2-grid sized" : "v2-grid"}>
             {work.projects.map((project) => (
               <Link
                 className="v2-card"
+                data-fit={project.card?.fit}
+                style={project.card && { "--span": project.card.width, "--ratio": project.card.ratio } as React.CSSProperties}
                 href={`${root}/work/${project.slug}`}
                 key={project.id}
                 data-v2-reveal=""
               >
-                <div className="v2-tags">
-                  {[project.category, project.client].filter(Boolean).map((tag, index) => (
-                    <span key={index}>{tag}</span>
-                  ))}
-                </div>
-                <div className="v2-card-media">
-                  {project.cover || project.mobileImage ? (
-                    <div data-v2-drift="">
-                      <picture>
-                        {project.mobileImage && <source media="(max-width: 809px)" srcSet={project.mobileImage} />}
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={project.cover || project.mobileImage} alt="" />
-                      </picture>
-                    </div>
-                  ) : null}
-                </div>
-                <h3>{project.title}</h3>
-                <p>{[project.client, project.category].filter(Boolean).join(", ")}</p>
+                <ProjectBody project={project} />
               </Link>
             ))}
           </div>
+          </div>
+          </div>
         </section>
 
-        {notes.items.length ? (
+        {visibleNotes.length ? (
           <section className="v2-notes" id="highlights">
             <h2>
               <V2Words text={notes.title} muted={notes.muted} />
             </h2>
             {/* A new key restarts the carousel when cards are added or removed. */}
-            <V2Notes key={notes.items.length} notes={notes.items} show={ui.show} />
+            <V2Notes key={visibleNotes.map(n => n.id).join(",")} notes={visibleNotes} library={notes.tags} projects={work.projects} root={root} show={ui.show} />
           </section>
         ) : null}
 
@@ -146,7 +142,7 @@ export function V2Home({ language }: { language: Language }) {
               style={{ "--time": `${strip.length * 3.1}s` } as CSSProperties}
             >
               {[...strip, ...strip].map((skill, index) => (
-                <span key={index} aria-hidden={index >= skills.length || undefined}>
+                <span data-copy-id={skill.id} key={index} aria-hidden={index >= skills.length || undefined}>
                   {skill.text}
                 </span>
               ))}
@@ -160,7 +156,7 @@ export function V2Home({ language }: { language: Language }) {
           </h2>
           <div className="v2-craft-grid">
             {craft.items.map((item) => (
-              <article className="v2-craft-card" key={item.id}>
+              <article data-copy-id={item.id} className="v2-craft-card" key={item.id}>
                 <h3>{item.title}</h3>
                 <p className="v2-info">{ui.info}</p>
                 <p>{item.text}</p>
@@ -175,7 +171,7 @@ export function V2Home({ language }: { language: Language }) {
           </h2>
           <div className="v2-exp-grid">
             {experience.items.map((job) => (
-              <article className="v2-exp" key={job.id} data-v2-reveal="">
+              <article data-copy-id={job.id} className="v2-exp" key={job.id} data-v2-reveal="">
                 {job.period ? <p className="v2-pill">{job.period}</p> : null}
                 <h3>{job.role}</h3>
                 <p className="v2-company">{job.company}</p>
@@ -204,7 +200,7 @@ export function V2Home({ language }: { language: Language }) {
                 if (!href) return null;
                 return (
                   <a
-                    key={link.id}
+                    data-copy-id={link.id} key={link.id}
                     href={href}
                     {...(isWeb(href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                   >

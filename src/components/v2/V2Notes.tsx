@@ -3,17 +3,24 @@
 import gsap from "gsap";
 import { type CSSProperties, type PointerEvent, useEffect, useRef, useState } from "react";
 import { useMotion } from "@/components/v2/useMotion";
-import { type Note, words } from "@/lib/site";
+import { HighlightBody } from "./HighlightBody";
+import { defaults, linked, type Tag } from "@/lib/highlights";
+import { ProjectBody } from "./ProjectBody";
+import { type Note, type SiteProject, words } from "@/lib/site";
 
 /**
  * Endless carousel. Each card gets --d, its signed distance from the centre,
  * and v2.css turns that into position, tilt, scale and fade.
  * The filling dot is the autoplay timer: when its animation ends, we advance.
  */
-export function V2Notes({ notes, show: showLabel }: { notes: Note[]; show: string }) {
+export function V2Notes({ notes, library = defaults, projects, root, show: showLabel }: { library?: Tag[]; projects: SiteProject[]; root: string; notes: Note[]; show: string }) {
   // Short lists repeat so there is always a card on both sides of the centre.
   const copies = notes.length > 1 ? Math.ceil(5 / notes.length) : 1;
-  const cards = Array.from({ length: copies }, () => notes).flat();
+  const slides = notes.map(note => ({
+    note,
+    project: linked(note, projects),
+  }));
+  const cards = Array.from({ length: copies }, () => slides).flat();
   const count = cards.length;
   const wrap = gsap.utils.wrap(-count / 2, count / 2);
   const toIndex = gsap.utils.wrap(0, count);
@@ -136,7 +143,7 @@ export function V2Notes({ notes, show: showLabel }: { notes: Note[]; show: strin
       return;
     }
     const card = (event.target as HTMLElement).closest<HTMLElement>("[data-index]");
-    if (event.type === "pointerup" && card) show(Number(card.dataset.index));
+    if (event.type === "pointerup" && card && !card.matches("a")) show(Number(card.dataset.index));
     else slideTo(target.current);
   };
 
@@ -149,11 +156,11 @@ export function V2Notes({ notes, show: showLabel }: { notes: Note[]; show: strin
       data-v2-reveal=""
     >
       <div className="v2-dots" hidden={notes.length < 2}>
-        {notes.map((note, index) => (
+        {slides.map(({ note, project }, index) => (
           <button
             key={note.id}
             type="button"
-            aria-label={`${showLabel} ${note.name}`}
+            aria-label={`${showLabel} ${note.design?.title || project?.title || note.name}`}
             aria-current={index === shown}
             onClick={() => show(index)}
           >
@@ -169,11 +176,30 @@ export function V2Notes({ notes, show: showLabel }: { notes: Note[]; show: strin
         onPointerUp={onEnd}
         onPointerCancel={onEnd}
       >
-        {cards.map((note, index) => (
+        {cards.map(({ note, project }, index) => project || note.design ? (
+          <a
+            key={`${note.id}-${index}`}
+            className={`v2-slide-project v2-card${note.design ? " hl-custom" : ""}`}
+            href={project ? `${root}/work/${project.slug}` : undefined}
+            draggable={false}
+            data-index={index}
+            data-highlight-id={note.id}
+            data-fit={project?.card?.fit}
+            tabIndex={index === active ? 0 : -1}
+            aria-hidden={index !== active}
+            style={{ "--d": wrap(index) } as CSSProperties}
+            onClick={event => {
+              if (event.detail && drag.current.moved) event.preventDefault();
+            }}
+          >
+            {note.design ? <HighlightBody data={note.design} library={library} /> : project && <ProjectBody project={project} slider />}
+          </a>
+        ) : (
           <article
             className="v2-note"
             data-active={index === active}
             data-index={index}
+            data-highlight-id={note.id}
             key={`${note.id}-${index}`}
             aria-hidden={index >= notes.length || undefined}
             style={{ "--d": wrap(index) } as CSSProperties}

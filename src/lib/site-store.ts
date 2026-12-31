@@ -61,6 +61,11 @@ export function slugify(text: string) {
 
 type Raw = Record<string, unknown>;
 
+import { cleanDesign, cleanTags } from "./highlights";
+import { cleanBackground } from "./banner";
+import { cleanLabels } from "./hero-labels";
+import { cleanGrid } from "./grid";
+import { cleanCard } from "./card";
 const raw = (value: unknown): Raw =>
   value && typeof value === "object" && !Array.isArray(value) ? (value as Raw) : {};
 const text = (value: unknown) => (typeof value === "string" ? value.trim().slice(0, 10_000) : "");
@@ -130,7 +135,7 @@ function cleanContent(input: unknown): Content {
     site.contact,
   ].map(raw);
 
-  const items = <T extends Record<string, string | unknown[]>>(value: unknown, read: (item: Raw) => T) => {
+  const items = <T extends Record<string, unknown>>(value: unknown, read: (item: Raw) => T) => {
     const seen = new Set<string>();
     return list(value)
       .map(raw)
@@ -140,7 +145,7 @@ function cleanContent(input: unknown): Content {
         seen.add(id);
         return { id, ...read(item) };
       })
-      .filter(({ id, ...rest }) => id && Object.values(rest).some((field) => field.length > 0));
+      .filter(({ id, ...rest }) => id && Object.values(rest).some((field) => (typeof field === "string" || Array.isArray(field)) && field.length > 0));
   };
 
   const slugs = new Set<string>();
@@ -158,6 +163,9 @@ function cleanContent(input: unknown): Content {
     role: text(site.role),
     city: text(site.city),
     hero: {
+      followEnglish: hero.followEnglish !== false,
+      background: cleanBackground(hero.background),
+      labels: cleanLabels(hero.labels),
       kicker: text(hero.kicker),
       title: text(hero.title),
       scroll: text(hero.scroll),
@@ -173,6 +181,7 @@ function cleanContent(input: unknown): Content {
       imageAlt: text(about.imageAlt),
     },
     work: {
+      grid: cleanGrid(work.grid),
       title: text(work.title),
       muted: text(work.muted),
       text: text(work.text),
@@ -182,6 +191,7 @@ function cleanContent(input: unknown): Content {
         client: text(item.client),
         year: text(item.year),
         cover: image(item.cover),
+        card: cleanCard(item.card),
         mobileImage: image(item.mobileImage),
         overview: rich(item.overview),
         scope: lines(item.scope),
@@ -194,9 +204,13 @@ function cleanContent(input: unknown): Content {
       })).map((project) => ({ ...project, slug: uniqueSlug(project.slug || project.title) })),
     },
     notes: {
+      tags: cleanTags(notes.tags),
       title: text(notes.title),
       muted: text(notes.muted),
       items: items(notes.items, (item) => ({
+        hidden: item.hidden === true,
+        design: cleanDesign(item.design, image),
+        projectId: text(item.projectId),
         text: text(item.text),
         name: text(item.name),
         role: text(item.role),

@@ -585,3 +585,34 @@
 .bd-type select { max-width:100%; }
 .bd-specimen { min-width:0; max-height:230px; overflow:auto; padding:22px 16px; background:#1d1d1d; border-radius:10px; white-space:pre-wrap; overflow-wrap:break-word; }
 .bd-type small { color:#aaa; line-height:1.5; }
+
+.bd .card-layout { border:1px solid var(--line); border-radius:16px; padding:16px; margin:18px 0; }
+.card-layout summary { cursor:pointer; font-weight:600; }
+.card-layout p { color:var(--soft); margin:12px 0; font-size:13px; }
+.card-tools { display:flex; align-items:center; flex-wrap:wrap; gap:12px; font-size:13px; }
+.card-tools strong { width:100%; overflow-wrap:anywhere; }
+.card-tools select, .card-tools button { margin-left:6px; padding:6px; border:1px solid var(--line); border-radius:8px; background:#202020; }
+.card-tools input { accent-color:#ff5a47; vertical-align:middle; max-width:100%; }
+.card-tools input[type=range] { display:block; }
+.card-board { display:grid; grid-template-columns:repeat(100,minmax(0,1fr)); row-gap:16px; margin:24px 0 8px; align-items:start; }
+.card-tile { position:relative; width:calc(100% - 16px); margin-inline:8px; }
+.card-tile button { position:absolute; inset:0; width:100%; border-radius:12px; overflow:hidden; background:#222; }
+.card-tile button[aria-pressed=true] { outline:2px solid #ff5a47; }
+.card-tile img { width:100%; height:100%; pointer-events:none; }
+.card-tile button span { position:absolute; bottom:0; left:0; right:0; padding:6px; font-size:12px; background:#000b; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+.card-grip { position:absolute; z-index:2; width:24px; height:24px; transform:translate(-50%,-50%); touch-action:none; user-select:none; display:grid; place-items:center; }
+.card-grip::before { content:""; width:10px; height:10px; border-radius:50%; border:2px solid white; background:#ff5a47; }
+
+.bd-grid-setting { display:grid; grid-template-columns: minmax(0,1fr) 56px; align-items:center; gap:4px 12px; margin:14px 0; font-size:14px; }
+.bd-grid-setting input { grid-row:2; width:100%; accent-color:#ff5a47; }
+.bd-grid-setting output { text-align:right; font-variant-numeric:tabular-nums; }
+.bd-grid-setting ~ button { text-decoration:underline; font-size:13px; }
+
+.hero-settings fieldset { border:0; border-top:1px solid var(--line); margin:22px 0 0; padding:12px 0 0; min-width:0; }
+.hero-settings legend { padding-right:10px; font-weight:600; overflow-wrap:anywhere; }
+.hero-settings .card-tools { margin-top:12px; }
+.hero-settings input { accent-color:#ff5a47; }
+
+.banner-settings .card-tools { margin:12px 0 18px; }
+.banner-settings input[type=color] { width:46px; height:32px; padding:0; border:0; background:none; margin-left:10px; cursor:pointer; }
+.banner-settings input[type=checkbox] { accent-color:#ff5a47; }

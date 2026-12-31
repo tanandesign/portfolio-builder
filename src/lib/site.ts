@@ -6,6 +6,7 @@ export type TextItem = { id: string; text: string };
 export type Shot = { id: string; src: string; mobileImage?: string; text: string };
 
 export type SiteProject = {
+  card?: import("./card").Card;
   id: string;
   slug: string;
   title: string;
@@ -19,7 +20,7 @@ export type SiteProject = {
   gallery: Shot[];
 };
 
-export type Note = { id: string; text: string; name: string; role: string };
+export type Note = { hidden?: boolean; design?: import("./highlights").Highlight; projectId?: string; id: string; text: string; name: string; role: string };
 export type Craft = { id: string; title: string; text: string };
 export type Job = { id: string; period: string; role: string; company: string; items: string[] };
 export type SiteLink = { id: string; label: string; url: string };
@@ -31,10 +32,10 @@ export type Content = {
   role: string;
   city: string;
   /** `dim` is how strongly the page colour covers the banner image, in percent. */
-  hero: { kicker: string; title: string; scroll: string; image: string; mobileImage?: string; dim: number };
+  hero: { followEnglish?: boolean; background?: import("./banner").Background; labels?: import("./hero-labels").HeroLabels; kicker: string; title: string; scroll: string; image: string; mobileImage?: string; dim: number };
   about: { title: string; paragraphs: TextItem[]; image: string; mobileImage?: string; imageAlt: string };
-  work: { title: string; muted: string; text: string; projects: SiteProject[] };
-  notes: { title: string; muted: string; items: Note[] };
+  work: { grid?: import("./grid").Grid; title: string; muted: string; text: string; projects: SiteProject[] };
+  notes: { tags?: import("./highlights").Tag[]; title: string; muted: string; items: Note[] };
   skills: TextItem[];
   craft: { title: string; items: Craft[] };
   experience: { title: string; items: Job[] };
